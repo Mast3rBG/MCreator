@@ -1,0 +1,41 @@
+# ------------------------------------------------------------------
+#  MCreator - AI-directed fake players for clips
+# ------------------------------------------------------------------
+
+mcp:
+  # The MCP server Claude connects to.
+  enabled: true
+  # 127.0.0.1 = only this PC can connect (recommended).
+  # Use 0.0.0.0 only if Claude runs on a different machine, and set a token.
+  host: 127.0.0.1
+  port: 8765
+  # Optional shared secret. If set, pass it as the 2nd argument to the bridge.
+  token: ""
+  # Lets Claude run any console command. Keep false unless you trust it fully.
+  allow-console-commands: false
+
+actors:
+  max-actors: 30
+  # How far away players can see actors (blocks).
+  view-distance: 96
+  # -1 = actors stay in the tab list like real players.
+  # Any number = remove them from tab after that many ticks.
+  tab-list-remove-delay: -1
+  # "<Name> message" like vanilla chat. {name} and {message} are replaced.
+  chat-format: "<{name}> {message}"
+  # Broadcast "X was slain by Y" when an actor dies.
+  death-messages: true
+  # Can real players hit actors?
+  players-can-hurt-actors: true
+
+recording:
+  # Put the camera player into spectator when a scene positions the camera.
+  spectator-camera: true
+
+scenes:
+  # Safety limit: a scene is stopped after this many seconds.
+  max-seconds: 600
+
+skins:
+  fetch-from-mojang: true
+  cache-days: 7

@@ -1,0 +1,15 @@
+name: MCreator
+version: '${project.version}'
+main: master.com.mCreator.MCreator
+api-version: '1.21'
+description: AI-directed fake players for recording Minecraft clips with Flashback.
+commands:
+  mcreator:
+    description: Control MCreator actors, scenes and recording.
+    usage: /mcreator help
+    aliases: [mcr]
+    permission: mcreator.admin
+permissions:
+  mcreator.admin:
+    description: Use /mcreator.
+    default: op

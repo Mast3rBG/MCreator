@@ -1,0 +1,391 @@
+[
+  {
+    "name": "get_world_info",
+    "description": "Look before you act. Returns online players (position, facing, gamemode, whether they have the MCreator Companion mod for Flashback recording), all actors, the running scene, and world time/weather. Call this first so you know where to stage a clip and who the camera player is.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "spawn_actor",
+    "description": "Spawn a fake player (actor) with a real Minecraft skin. Actors look exactly like players, can walk, sprint, jump, PvP, crouch, chat and die. LOCATION FORMAT (used everywhere): either {\"x\":0,\"y\":64,\"z\":0,\"world\":\"world\",\"yaw\":0} or relative to a player/actor: {\"player\":\"Kalo\",\"forward\":6,\"right\":2,\"up\":0} (forward/right follow where they look; spawned actors then face back toward them).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Actor name, max 16 chars, letters/numbers/_ . Shown above its head and in chat."
+        },
+        "skin": {
+          "type": "string",
+          "description": "Minecraft username whose skin to use. Defaults to the actor name."
+        },
+        "at": {
+          "type": "object",
+          "description": "Location (see format above)."
+        },
+        "kit": {
+          "type": "string",
+          "enum": [
+            "netherite",
+            "diamond",
+            "iron",
+            "golden",
+            "leather",
+            "none"
+          ],
+          "description": "Quick full armour set + matching sword."
+        },
+        "equip": {
+          "type": "object",
+          "description": "Optional per-slot items: helmet, chestplate, leggings, boots, main_hand, off_hand (item ids like diamond_sword, shield, totem_of_undying)."
+        },
+        "max_health": {
+          "type": "number",
+          "description": "Default 20 (10 hearts)."
+        }
+      },
+      "required": [
+        "name",
+        "at"
+      ]
+    }
+  },
+  {
+    "name": "control_actor",
+    "description": "Make an actor do something right now. Actions: walk/sprint (to), follow (target, distance), fight (target = actor or real player; skill 0-1; on_win emote; if the target is an actor it fights back with target_skill unless mutual=false), flee (target), stop, jump, sneak, unsneak, swing, say (message), look_at (target or at), emote (type: crouch_spam, spin, jump, nod, look_around, wave; ticks), teleport (to), heal. 20 ticks = 1 second.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "walk",
+            "sprint",
+            "follow",
+            "fight",
+            "flee",
+            "stop",
+            "jump",
+            "sneak",
+            "unsneak",
+            "swing",
+            "say",
+            "look_at",
+            "emote",
+            "teleport",
+            "heal"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "description": "Actor or player name (follow, fight, flee, look_at)."
+        },
+        "to": {
+          "type": "object",
+          "description": "Location (walk, sprint, teleport)."
+        },
+        "at": {
+          "type": "object",
+          "description": "Location to look at (look_at)."
+        },
+        "message": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "description": "Emote type."
+        },
+        "ticks": {
+          "type": "integer"
+        },
+        "skill": {
+          "type": "number",
+          "description": "Fight skill 0 (noob) to 1 (pro). Default 0.7."
+        },
+        "target_skill": {
+          "type": "number"
+        },
+        "on_win": {
+          "type": "string",
+          "description": "Emote to do after winning a fight, e.g. crouch_spam."
+        },
+        "mutual": {
+          "type": "boolean"
+        },
+        "distance": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "action"
+      ]
+    }
+  },
+  {
+    "name": "equip_actor",
+    "description": "Change an actor's armour and held items. Use kit for a full set, or individual slots. Use \"none\" to empty a slot.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "kit": {
+          "type": "string",
+          "enum": [
+            "netherite",
+            "diamond",
+            "iron",
+            "golden",
+            "leather",
+            "none"
+          ]
+        },
+        "helmet": {
+          "type": "string"
+        },
+        "chestplate": {
+          "type": "string"
+        },
+        "leggings": {
+          "type": "string"
+        },
+        "boots": {
+          "type": "string"
+        },
+        "main_hand": {
+          "type": "string"
+        },
+        "off_hand": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "remove_actors",
+    "description": "Remove one actor by name, or every actor with name \"all\".",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "run_scene",
+    "description": "Run a scripted clip. Best tool for making shorts/TikToks: it spawns actors, choreographs them, and (with a record block) starts the camera player's Flashback before step 1, drops markers, and saves the replay after the end. Only one scene runs at a time; it runs in the background - poll scene_status. SCENE: {\"name\":\"...\", \"record\":{\"player\":\"Kalo\",\"pre_roll\":20,\"post_roll\":60,\"camera\":{\"at\":{...},\"look_at\":{...}} or {\"follow\":\"ActorName\",\"distance\":6,\"height\":2,\"angle\":45}}, \"cleanup\":true (remove actors at the end), \"save_as\":\"optional_name\", \"steps\":[...]}. STEPS are objects with \"do\": spawn{name,skin,at,equip{kit|slots},max_health} | remove{name|all} | walk/sprint{name,to} | follow{name,target,distance} | fight{name,target,skill,target_skill,on_win,mutual} | flee{name,target} | stop{name} | jump{name} | sneak{name,on} | swing{name} | say{name,message} | look_at{name,target|at} | emote{name,type,ticks} | equip{name,kit|slots} | teleport{name,to} | heal{name} | marker{color,text} (Flashback timeline marker; colors: red, gold, green, aqua, light_purple, white...) | camera{at,look_at | follow,distance,height,angle | release:true} | title{text,subtitle,ticks} (MiniMessage) | broadcast{message} | sound{sound,at?} (e.g. entity.wither.spawn) | time{value: day/noon/sunset/night/midnight/sunrise/ticks} | weather{type: clear/rain/thunder} | command{command} (only if enabled) | wait{ticks or seconds} | wait_for{event: dead/arrived/idle/fight_over, name or names[], mode: all/any, timeout ticks}. Plan clips around 15-45 seconds, add a hook in the first 2 seconds (title or chat line), drop markers at highlights. Any string \"@player\" in the scene is replaced by the player argument, which makes saved scenes reusable.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "scene": {
+          "type": "object",
+          "description": "The scene object described above."
+        },
+        "replace": {
+          "type": "boolean",
+          "description": "Stop a running scene first."
+        },
+        "player": {
+          "type": "string",
+          "description": "Who '@player' means inside the scene (defaults to the first online player)."
+        }
+      },
+      "required": [
+        "scene"
+      ]
+    }
+  },
+  {
+    "name": "play_saved_scene",
+    "description": "Run a scene saved earlier with save_as (or put in plugins/MCreator/scenes/).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "boolean"
+        },
+        "player": {
+          "type": "string",
+          "description": "Who '@player' means inside the scene (defaults to the first online player)."
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "list_saved_scenes",
+    "description": "Names of saved scenes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "scene_status",
+    "description": "Progress and log of the running (or last) scene: current step, who died and who killed them, recording state, errors from steps.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "stop_scene",
+    "description": "Stop the running scene. If it was recording, the replay is finished and saved.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "recording",
+    "description": "Control Flashback on a player's client (needs the MCreator Companion mod): start, finish (saves the replay to their Flashback replays folder), or mark (adds a coloured marker on the replay timeline).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "player": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "start",
+            "finish",
+            "mark"
+          ]
+        },
+        "color": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "player",
+        "action"
+      ]
+    }
+  },
+  {
+    "name": "camera",
+    "description": "Position the camera player (put into spectator). Either place them (at + optional look_at, both locations; look_at may also be a player/actor name), make them orbit/follow an actor (follow, distance, height, angle in degrees), or release:true to stop following.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "player": {
+          "type": "string"
+        },
+        "at": {
+          "type": "object"
+        },
+        "look_at": {
+          "description": "Location object or actor/player name."
+        },
+        "follow": {
+          "type": "string"
+        },
+        "distance": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "release": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "player"
+      ]
+    }
+  },
+  {
+    "name": "set_environment",
+    "description": "Set time (day, noon, sunset, night, midnight, sunrise or ticks) and/or weather (clear, rain, thunder).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "string"
+        },
+        "weather": {
+          "type": "string"
+        },
+        "world": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "show_title",
+    "description": "Show a big title to everyone (good as a hook at the start of a clip). MiniMessage formatting, e.g. <red><bold>1v1</bold></red>.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "ticks": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "get_log",
+    "description": "Recent actor events (spawns, deaths, arrivals, recording status replies from the client mod).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "lines": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  {
+    "name": "run_command",
+    "description": "Run a server console command (without the slash). Only works when mcp.allow-console-commands is true in config.yml.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "command"
+      ]
+    }
+  }
+]
