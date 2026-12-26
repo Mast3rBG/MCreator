@@ -1,0 +1,30 @@
+{
+  "name": "example_1v1",
+  "record": {
+    "player": "@player",
+    "pre_roll": 20,
+    "post_roll": 60,
+    "camera": {
+      "at": {"player": "@player", "up": 2},
+      "look_at": {"player": "@player", "forward": 7}
+    }
+  },
+  "cleanup": true,
+  "steps": [
+    {"do": "spawn", "name": "ProPlayer", "skin": "Dream", "at": {"player": "@player", "forward": 7, "right": -3}, "equip": {"kit": "netherite"}},
+    {"do": "spawn", "name": "Noob123", "skin": "Steve", "at": {"player": "@player", "forward": 7, "right": 3}, "equip": {"kit": "leather"}},
+    {"do": "look_at", "name": "ProPlayer", "target": "Noob123"},
+    {"do": "look_at", "name": "Noob123", "target": "ProPlayer"},
+    {"do": "title", "text": "<red><bold>NOOB vs PRO</bold></red>", "subtitle": "<gray>who wins?</gray>", "ticks": 40},
+    {"do": "say", "name": "Noob123", "message": "bro i will destroy you"},
+    {"do": "wait", "ticks": 30},
+    {"do": "say", "name": "ProPlayer", "message": "ok"},
+    {"do": "wait", "ticks": 15},
+    {"do": "marker", "color": "aqua", "text": "Fight starts"},
+    {"do": "fight", "name": "ProPlayer", "target": "Noob123", "skill": 0.95, "target_skill": 0.15, "on_win": "crouch_spam"},
+    {"do": "wait_for", "event": "dead", "name": "Noob123", "timeout": 900},
+    {"do": "marker", "color": "red", "text": "KO"},
+    {"do": "wait", "ticks": 50},
+    {"do": "say", "name": "ProPlayer", "message": "gg ez"}
+  ]
+}
